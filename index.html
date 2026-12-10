@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
   <link rel="canonical" href="https://app.wineandbubblesnow.co.za/" />
   <title>Wine & Bubbles — Home</title>
@@ -1200,6 +1203,63 @@
       </div>
     </div>
   </section>
+
+  <!-- Blog carousel: one post at a time -->
+  <style>
+    .blog-carousel { position: relative; max-width: 1000px; height: 550px; margin: 0 auto; overflow: hidden; border-radius: 16px; }
+    .blog-carousel .blog-grid { display: flex; gap: 0; height: 100%; max-width: none; margin: 0; transition: transform 0.6s ease-in-out; }
+    .blog-carousel .blog-card { flex: 0 0 100%; min-width: 0; height: 100%; }
+    .blog-carousel .blog-card:hover { transform: none; }
+    .blog-carousel .blog-overlay { padding-bottom: 65px; }
+    @media (max-width: 768px) { .blog-carousel { height: 400px; } }
+    @media (max-width: 480px) { .blog-carousel { height: 300px; } }
+  </style>
+  <script>
+    (function () {
+      const track = document.querySelector('.blog-grid');
+      if (!track) return;
+      const slides = track.querySelectorAll('.blog-card');
+      if (!slides.length) return;
+
+      const box = document.createElement('div');
+      box.className = 'blog-carousel';
+      track.parentNode.insertBefore(box, track);
+      box.appendChild(track);
+      if (slides.length < 2) return;
+
+      box.insertAdjacentHTML('beforeend', `
+        <button class="carousel-nav-btn prev-btn" aria-label="Previous blog"><i class="fas fa-chevron-left"></i></button>
+        <button class="carousel-nav-btn next-btn" aria-label="Next blog"><i class="fas fa-chevron-right"></i></button>
+        <div class="carousel-dots"></div>`);
+
+      const dots = box.querySelector('.carousel-dots');
+      let current = 0;
+      let timer;
+
+      function show(index) {
+        current = (index + slides.length) % slides.length;
+        track.style.transform = `translateX(-${current * 100}%)`;
+        Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+      function stop() { clearInterval(timer); }
+      function start() { stop(); timer = setInterval(() => show(current + 1), 4000); }
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = 'carousel-dot';
+        dot.addEventListener('click', () => { show(i); start(); });
+        dots.appendChild(dot);
+      });
+
+      box.querySelector('.prev-btn').addEventListener('click', () => { show(current - 1); start(); });
+      box.querySelector('.next-btn').addEventListener('click', () => { show(current + 1); start(); });
+      track.addEventListener('mouseenter', stop);
+      track.addEventListener('mouseleave', start);
+
+      show(0);
+      start();
+    })();
+  </script>
 
   <!-- App promo -->
   <section class="section app-promo">
